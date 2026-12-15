@@ -105,3 +105,25 @@ class InterviewResponse(BaseModel):
     """Structured output wrapper for mock interview generation."""
 
     questions: list[InterviewQuestion]
+
+
+class GoogleAuthRequest(BaseModel):
+    """Google ID token credential sent from @react-oauth/google."""
+
+    credential: str = Field(..., min_length=10)
+
+
+class UserProfile(BaseModel):
+    """Authenticated user identity."""
+
+    user_id: str
+    email: str
+    name: str
+    picture: str | None = None
+
+
+class AuthResponse(BaseModel):
+    """JWT + user profile returned after Google sign-in."""
+
+    access_token: str
+    user: UserProfile

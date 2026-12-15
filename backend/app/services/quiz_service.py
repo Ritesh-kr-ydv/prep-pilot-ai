@@ -42,16 +42,21 @@ class QuizService:
             raise ValueError("GEMINI_API_KEY is not configured. Add it to backend/.env")
         return genai.Client(api_key=self._settings.gemini_api_key)
 
-    def generate_prep(self, req: GeneratePrepRequest) -> dict[str, Any]:
+    def generate_prep(self, req: GeneratePrepRequest, user_id: str | None = None) -> dict[str, Any]:
         """Retrieve relevant context and generate structured study/interview material."""
         if req.topic and req.topic.strip():
             chunks = self._store.query_chunks(
                 query_text=req.topic.strip(),
                 top_k=10,
                 source_ids=req.source_ids,
+                user_id=user_id,
             )
         else:
-            chunks = self._store.get_sample_chunks(limit=12, source_ids=req.source_ids)
+            chunks = self._store.get_sample_chunks(
+                limit=12,
+                source_ids=req.source_ids,
+                user_id=user_id,
+            )
 
         if not chunks:
             raise ValueError("No indexed content found. Upload a document or add a GitHub repo URL first.")

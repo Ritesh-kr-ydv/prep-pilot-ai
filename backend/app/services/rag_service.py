@@ -54,9 +54,15 @@ class RagService:
         question: str,
         source_ids: list[str] | None = None,
         history: list[ChatMessage] | None = None,
+        user_id: str | None = None,
     ) -> AsyncGenerator[str, None]:
         """Yield SSE-formatted JSON events for tokens, citations, and completion."""
-        chunks = self._store.query_chunks(query_text=question, top_k=6, source_ids=source_ids)
+        chunks = self._store.query_chunks(
+            query_text=question,
+            top_k=6,
+            source_ids=source_ids,
+            user_id=user_id,
+        )
         if not chunks:
             msg = "No indexed documents or repositories matched your query. Please upload a document or add a GitHub repo URL first."
             yield f"data: {json.dumps({'type': 'token', 'content': msg})}\n\n"

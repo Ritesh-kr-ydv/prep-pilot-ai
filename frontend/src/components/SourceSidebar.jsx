@@ -56,20 +56,20 @@ export default function SourceSidebar({ sources, selectedIds, onToggleSelect, on
   }
 
   return (
-    <aside className="flex w-80 shrink-0 flex-col border-r border-slate-800 bg-slate-900/70 p-4">
+    <aside className="flex w-80 shrink-0 flex-col border-r border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/70">
       <div className="mb-5">
-        <h1 className="text-lg font-bold tracking-tight text-white">PrepPilot AI</h1>
-        <p className="text-xs text-slate-400">Upload notes &amp; GitHub repos to study</p>
+        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">PrepPilot AI</h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Upload notes &amp; GitHub repos to study</p>
       </div>
 
       {/* Document Upload */}
-      <label className="mb-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-4 text-center transition hover:border-indigo-500/70 hover:bg-slate-900">
+      <label className="mb-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center transition hover:border-indigo-500/70 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950/60 dark:hover:bg-slate-900">
         {loadingDoc ? (
-          <Loader2 className="mb-1.5 h-5 w-5 animate-spin text-indigo-400" />
+          <Loader2 className="mb-1.5 h-5 w-5 animate-spin text-indigo-600 dark:text-indigo-400" />
         ) : (
-          <Upload className="mb-1.5 h-5 w-5 text-indigo-400" />
+          <Upload className="mb-1.5 h-5 w-5 text-indigo-600 dark:text-indigo-400" />
         )}
-        <span className="text-sm font-medium text-slate-200">
+        <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
           {loadingDoc ? "Indexing document..." : "Upload PDF, MD, or TXT"}
         </span>
         <span className="mt-0.5 text-xs text-slate-500">Lecture notes, resumes, specs</span>
@@ -84,7 +84,7 @@ export default function SourceSidebar({ sources, selectedIds, onToggleSelect, on
 
       {/* GitHub URL Input */}
       <form onSubmit={handleRepoSubmit} className="mb-4 space-y-2">
-        <label className="block text-xs font-medium uppercase tracking-wider text-slate-400">
+        <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Add GitHub Repository
         </label>
         <div className="flex gap-2">
@@ -93,7 +93,7 @@ export default function SourceSidebar({ sources, selectedIds, onToggleSelect, on
             value={repoUrl}
             onChange={(e) => setRepoUrl(e.target.value)}
             placeholder="https://github.com/user/repo"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500"
           />
           <button
             type="submit"
@@ -106,23 +106,23 @@ export default function SourceSidebar({ sources, selectedIds, onToggleSelect, on
       </form>
 
       {statusMsg && (
-        <div className="mb-3 rounded-lg border border-emerald-800/60 bg-emerald-950/50 px-3 py-2 text-xs text-emerald-300">
+        <div className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
           {statusMsg}
         </div>
       )}
       {errorMsg && (
-        <div className="mb-3 rounded-lg border border-rose-800/60 bg-rose-950/50 px-3 py-2 text-xs text-rose-300">
+        <div className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300">
           {errorMsg}
         </div>
       )}
 
       {/* Indexed Sources List */}
-      <div className="flex items-center justify-between border-t border-slate-800 pt-3">
-        <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+      <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
+        <span className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Indexed Sources ({sources.length})
         </span>
         {selectedIds.length > 0 && (
-          <span className="text-[11px] text-indigo-400">{selectedIds.length} filtered</span>
+          <span className="text-[11px] text-indigo-600 dark:text-indigo-400">{selectedIds.length} filtered</span>
         )}
       </div>
 
@@ -140,8 +140,8 @@ export default function SourceSidebar({ sources, selectedIds, onToggleSelect, on
                 key={src.source_id}
                 className={`flex items-start justify-between gap-2 rounded-lg border p-2.5 text-xs transition ${
                   checked
-                    ? "border-indigo-500/70 bg-indigo-950/30"
-                    : "border-slate-800 bg-slate-950/50 hover:border-slate-700"
+                    ? "border-indigo-500/70 bg-indigo-50 dark:bg-indigo-950/30"
+                    : "border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-950/50 dark:hover:border-slate-700"
                 }`}
               >
                 <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2">
@@ -152,11 +152,11 @@ export default function SourceSidebar({ sources, selectedIds, onToggleSelect, on
                     className="mt-0.5 accent-indigo-500"
                   />
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 font-medium text-slate-200">
+                    <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
                       {isGitHub ? (
-                        <GitBranch className="h-3.5 w-3.5 shrink-0 text-indigo-400" />
+                        <GitBranch className="h-3.5 w-3.5 shrink-0 text-indigo-600 dark:text-indigo-400" />
                       ) : (
-                        <FileText className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                        <FileText className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       )}
                       <span className="truncate">{src.source_name}</span>
                     </div>
@@ -168,7 +168,7 @@ export default function SourceSidebar({ sources, selectedIds, onToggleSelect, on
                 <button
                   onClick={() => handleDelete(src.source_id)}
                   title="Remove source"
-                  className="rounded p-1 text-slate-500 transition hover:bg-slate-800 hover:text-rose-400"
+                  className="rounded p-1 text-slate-400 transition hover:bg-slate-200 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

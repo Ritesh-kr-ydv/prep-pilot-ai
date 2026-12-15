@@ -13,6 +13,7 @@ class TextChunk:
     source_name: str
     source_type: str
     location: str
+    user_id: str = "guest"
 
 
 def chunk_sections(
@@ -22,6 +23,7 @@ def chunk_sections(
     source_type: str,
     chunk_size: int = 1000,
     overlap: int = 150,
+    user_id: str = "guest",
 ) -> list[TextChunk]:
     """Split extracted sections into overlapping chunks while preserving metadata."""
     if chunk_size <= overlap:
@@ -45,6 +47,7 @@ def chunk_sections(
                     source_name=source_name,
                     source_type=source_type,
                     location=section.location,
+                    user_id=user_id,
                 )
             )
             counter += 1
@@ -63,6 +66,7 @@ def chunk_sections(
                         source_name=source_name,
                         source_type=source_type,
                         location=section.location,
+                        user_id=user_id,
                     )
                 )
                 counter += 1

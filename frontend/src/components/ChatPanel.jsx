@@ -69,11 +69,11 @@ export default function ChatPanel({ selectedIds, hasSources }) {
       <div className="flex-1 space-y-5 overflow-y-auto p-6">
         {messages.length === 0 ? (
           <div className="mx-auto mt-12 max-w-xl text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-400">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
               <Sparkles className="h-5 w-5" />
             </div>
-            <h2 className="text-lg font-semibold text-white">Ask anything about your notes &amp; code</h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Ask anything about your notes &amp; code</h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               {hasSources
                 ? "Answers are grounded strictly in your indexed documents and GitHub files with citations."
                 : "Upload a PDF or add a GitHub URL from the sidebar to get started."}
@@ -83,7 +83,7 @@ export default function ChatPanel({ selectedIds, hasSources }) {
                 <button
                   key={prompt}
                   onClick={() => sendQuestion(prompt)}
-                  className="rounded-full border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs text-slate-300 transition hover:border-indigo-500 hover:text-white"
+                  className="rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs text-slate-700 transition hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white"
                 >
                   {prompt}
                 </button>
@@ -100,16 +100,16 @@ export default function ChatPanel({ selectedIds, hasSources }) {
                 className={`max-w-3xl rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                   msg.role === "user"
                     ? "bg-indigo-600 text-white"
-                    : "border border-slate-800 bg-slate-900 text-slate-200"
+                    : "border border-slate-200 bg-white text-slate-800 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:shadow-none"
                 }`}
               >
                 {msg.role === "assistant" ? (
                   <>
-                    <div className="prose prose-invert prose-sm max-w-none">
+                    <div className="prose prose-sm max-w-none dark:prose-invert">
                       <Markdown>{msg.content || (streaming && idx === messages.length - 1 ? "Thinking..." : "")}</Markdown>
                     </div>
                     {msg.citations?.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-800 pt-2.5">
+                      <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-200 pt-2.5 dark:border-slate-800">
                         {msg.citations.map((cit, cIdx) => (
                           <CitationBadge key={cIdx} citation={cit} />
                         ))}
@@ -130,7 +130,7 @@ export default function ChatPanel({ selectedIds, hasSources }) {
           e.preventDefault();
           sendQuestion(input);
         }}
-        className="border-t border-slate-800 bg-slate-900/50 p-4"
+        className="border-t border-slate-200 bg-white/80 p-4 dark:border-slate-800 dark:bg-slate-900/50"
       >
         <div className="mx-auto flex max-w-3xl gap-2">
           <input
@@ -138,7 +138,7 @@ export default function ChatPanel({ selectedIds, hasSources }) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask a question about your uploaded docs or GitHub repo..."
-            className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500"
           />
           <button
             type="submit"

@@ -54,25 +54,38 @@ class VectorStore:
                     "source_name": c.source_name,
                     "source_type": c.source_type,
                     "location": c.location,
+                    "user_id": c.user_id,
                 }
                 for c in chunks
             ],
         )
         return len(chunks)
 
+    @staticmethod
+    def _build_where(user_id: str | None, source_ids: list[str] | None) -> dict[str, Any] | None:
+        clauses: list[dict[str, Any]] = []
+        if user_id:
+            clauses.append({"user_id": user_id})
+        if source_ids:
+            clauses.append({"source_id": {"$in": source_ids}})
+        if not clauses:
+            return None
+        return clauses[0] if len(clauses) == 1 else {"$and": clauses}
+
     def query_chunks(
         self,
         query_text: str,
         top_k: int = 6,
         source_ids: list[str] | None = None,
+        user_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        """Retrieve the most relevant chunks for a query, optionally filtered by source_ids."""
+        """Retrieve the most relevant chunks for a query, optionally filtered by user_id and source_ids."""
         total = self._collection.count()
         if total == 0:
             return []
 
         query_embedding = self.embed_texts([query_text])[0]
-        where_filter = {"source_id": {"$in": source_ids}} if source_ids else None
+        where_filter = self._build_where(user_id, source_ids)
         results = self._collection.query(
             query_embeddings=[query_embedding],
             n_results=min(top_k, total),
@@ -93,9 +106,10 @@ class VectorStore:
         self,
         limit: int = 12,
         source_ids: list[str] | None = None,
+        user_id: str | None = None,
     ) -> list[dict[str, Any]]:
         """Fetch stored chunks directly (useful when generating general quizzes without a topic)."""
-        where_filter = {"source_id": {"$in": source_ids}} if source_ids else None
+        where_filter = self._build_where(user_id, source_ids)
         results = self._collection.get(
             where=where_filter,
             limit=limit,
@@ -105,9 +119,10 @@ class VectorStore:
         metas = results.get("metadatas") or []
         return [{"text": d, "metadata": m} for d, m in zip(docs, metas)]
 
-    def list_sources(self) -> list[SourceInfo]:
+    def list_sources(self, user_id: str | None = None) -> list[SourceInfo]:
         """Aggregate indexed chunks into unique source summaries."""
-        results = self._collection.get(include=["metadatas"])
+        where_filter = {"user_id": user_id} if user_id else None
+        results = self._collection.get(where=where_filter, include=["metadatas"])
         metas = results.get("metadatas") or []
         grouped: dict[str, dict[str, Any]] = {}
         for meta in metas:
@@ -134,6 +149,7 @@ class VectorStore:
             for g in grouped.values()
         ]
 
-    def delete_source(self, source_id: str) -> None:
-        """Delete all chunks belonging to a source_id."""
-        self._collection.delete(where={"source_id": source_id})
+    def delete_source(self, source_id: str, user_id: str | None = None) -> None:
+        """Delete all chunks belonging to a source_id (scoped to user_id when provided)."""
+        where_filter = self._build_where(user_id, [source_id])
+        self._collection.delete(where=where_filter)

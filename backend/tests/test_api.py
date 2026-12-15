@@ -23,22 +23,22 @@ class FakeVectorStore:
         )
         return len(chunks)
 
-    def list_sources(self) -> list[SourceInfo]:
+    def list_sources(self, user_id=None) -> list[SourceInfo]:
         return list(self.sources.values())
 
-    def delete_source(self, source_id: str) -> None:
+    def delete_source(self, source_id: str, user_id=None) -> None:
         self.sources.pop(source_id, None)
 
 
 class FakeRagService:
-    async def stream_answer(self, question: str, source_ids=None, history=None):
+    async def stream_answer(self, question: str, source_ids=None, history=None, user_id=None):
         yield f"data: {json.dumps({'type': 'token', 'content': f'Answer for: {question}'})}\n\n"
         yield f"data: {json.dumps({'type': 'citations', 'citations': []})}\n\n"
         yield f"data: {json.dumps({'type': 'done'})}\n\n"
 
 
 class FakeQuizService:
-    def generate_prep(self, req):
+    def generate_prep(self, req, user_id=None):
         return {
             "mode": req.mode,
             "questions": [
@@ -106,3 +106,29 @@ def test_chat_stream_and_generate_prep():
     data = prep_resp.json()
     assert data["mode"] == "mcq"
     assert data["questions"][0]["correct_index"] == 0
+
+
+def test_jwt_roundtrip_and_auth_guard():
+    from app.core.config import Settings
+    from app.models.schemas import UserProfile
+    from app.services.auth_service import create_access_token, decode_access_token
+
+    user = UserProfile(user_id="u_123", email="test@example.com", name="Test User")
+    token = create_access_token(user, "test-secret")
+    decoded = decode_access_token(token, "test-secret")
+    assert decoded.user_id == "u_123"
+    assert decoded.email == "test@example.com"
+
+    from app.api.routes import get_settings
+
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        google_client_id="fake-client-id",
+        jwt_secret="test-secret",
+    )
+    app.dependency_overrides[get_vector_store] = lambda: FakeVectorStore()
+    client = TestClient(app)
+
+    assert client.get("/api/sources").status_code == 401
+    authed = client.get("/api/sources", headers={"Authorization": f"Bearer {token}"})
+    assert authed.status_code == 200
