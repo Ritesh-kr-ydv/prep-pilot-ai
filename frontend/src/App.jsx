@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { GoogleLogin, googleLogout } from "@react-oauth/google";
-import { BookOpenCheck, LogOut, MessageSquare, Moon, Sparkles, Sun } from "lucide-react";
+import { BookOpenCheck, LogOut, Menu, MessageSquare, Moon, Sparkles, Sun } from "lucide-react";
 import { fetchSources, getStoredAuth, loginWithGoogle, setStoredAuth } from "./api/client";
 import ChatPanel from "./components/ChatPanel";
 import QuizPanel from "./components/QuizPanel";
@@ -12,6 +12,7 @@ export default function App() {
   const [sources, setSources] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [activeTab, setActiveTab] = useState("chat");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
   const [user, setUser] = useState(() => getStoredAuth().user);
   const [authError, setAuthError] = useState(null);
@@ -101,42 +102,53 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex h-dvh overflow-hidden bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <SourceSidebar
         sources={sources}
         selectedIds={selectedIds}
         onToggleSelect={handleToggleSelect}
         onSourcesChanged={loadSources}
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
       />
 
-      <main className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex items-center justify-between border-b border-slate-200 bg-white/80 px-6 py-3 dark:border-slate-800 dark:bg-slate-900/50">
-          <div className="flex gap-2">
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex items-center justify-between gap-2 border-b border-slate-200 bg-white/80 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900/50 md:px-6 md:py-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              title="Open sources"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 md:hidden"
+            >
+              <Menu className="h-4 w-4" />
+              <span>({sources.length})</span>
+            </button>
             <button
               onClick={() => setActiveTab("chat")}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition sm:gap-2 sm:px-3.5 sm:text-sm ${
                 activeTab === "chat"
                   ? "bg-indigo-600 text-white"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               }`}
             >
               <MessageSquare className="h-4 w-4" />
-              Q&amp;A Chat
+              <span>Chat</span>
             </button>
             <button
               onClick={() => setActiveTab("prep")}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition sm:gap-2 sm:px-3.5 sm:text-sm ${
                 activeTab === "prep"
                   ? "bg-indigo-600 text-white"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               }`}
             >
               <BookOpenCheck className="h-4 w-4" />
-              Quiz &amp; Interview Prep
+              <span className="hidden sm:inline">Quiz &amp; Interview Prep</span>
+              <span className="sm:hidden">Prep</span>
             </button>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-500">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden text-xs text-slate-500 lg:inline">
               {selectedIds.length > 0
                 ? `Scoped to ${selectedIds.length} selected source(s)`
                 : `Using all ${sources.length} source(s)`}
@@ -144,13 +156,13 @@ export default function App() {
             <button
               onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
               title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:px-2.5"
             >
               {theme === "dark" ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5 text-indigo-600" />}
-              {theme === "dark" ? "Light" : "Dark"}
+              <span className="hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
             {user && (
-              <div className="flex items-center gap-2 border-l border-slate-200 pl-3 dark:border-slate-800">
+              <div className="flex items-center gap-2 border-l border-slate-200 pl-2 dark:border-slate-800 sm:pl-3">
                 {user.picture && (
                   <img
                     src={user.picture}

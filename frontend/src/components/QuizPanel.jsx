@@ -48,7 +48,7 @@ export default function QuizPanel({ selectedIds, hasSources }) {
       : 0;
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto p-6">
+    <div className="flex h-full flex-col overflow-y-auto p-3 sm:p-6">
       {/* Generator Controls */}
       <form
         onSubmit={handleGenerate}

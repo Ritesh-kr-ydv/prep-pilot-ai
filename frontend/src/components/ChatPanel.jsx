@@ -66,7 +66,7 @@ export default function ChatPanel({ selectedIds, hasSources }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex-1 space-y-5 overflow-y-auto p-6">
+      <div className="flex-1 space-y-5 overflow-y-auto p-3 sm:p-6">
         {messages.length === 0 ? (
           <div className="mx-auto mt-12 max-w-xl text-center">
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
@@ -130,7 +130,7 @@ export default function ChatPanel({ selectedIds, hasSources }) {
           e.preventDefault();
           sendQuestion(input);
         }}
-        className="border-t border-slate-200 bg-white/80 p-4 dark:border-slate-800 dark:bg-slate-900/50"
+        className="border-t border-slate-200 bg-white/80 p-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900/50"
       >
         <div className="mx-auto flex max-w-3xl gap-2">
           <input
